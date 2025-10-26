@@ -1,0 +1,46 @@
+services:
+  app_blue:
+    image: ${BLUE_IMAGE}
+    container_name: app_blue
+    environment:
+      - RELEASE_ID=${RELEASE_ID_BLUE}
+      - PORT=${PORT:-5000}
+    networks:
+      - devops_network
+    expose:
+      - "${PORT:-5000}"
+    ports:
+      - "8081:${PORT:-5000}"
+      
+  app_green:
+    image: ${GREEN_IMAGE}
+    container_name: app_green
+    environment:
+      - RELEASE_ID=${RELEASE_ID_GREEN}
+      - PORT=${PORT:-5000}
+    networks:
+      - devops_network
+    expose:
+      - "${PORT:-5000}"
+    ports:
+      - "8082:${PORT:-5000}"
+      
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    depends_on:
+      - app_blue
+      - app_green
+    ports:
+      - "8080:80"
+    environment:
+      - ACTIVE_POOL=${ACTIVE_POOL:-blue}
+      - PORT=${PORT:-5000}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    networks:
+      - devops_network
+      
+networks:
+  devops_network:
+    driver: bridge
